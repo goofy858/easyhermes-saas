@@ -107,3 +107,19 @@ Open `http://localhost:8080` and log in with `admin` / `changeme`.
 
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent) by [Nous Research](https://nousresearch.com/)
 - UI inspired by [OpenClaw](https://github.com/praveen-ks-2001/openclaw-railway) admin template
+
+## EasyHermes SaaS Extension (Profiles + Stripe + Modal)
+
+This repository now includes a production-oriented SaaS control plane:
+
+- FastAPI backend: `app/main.py`
+- Routers: `app/routers/users.py`, `app/routers/profiles.py`, `app/routers/billing.py`
+- Modal runtime: `modal_hermes.py`
+- Template profile bootstrap: `scripts/create_template_profile.sh`
+- Deployment guide: `DEPLOYMENT.md`
+
+Run API locally:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+```

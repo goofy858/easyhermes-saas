@@ -1,6 +1,10 @@
-#!/bin/bash
+﻿#!/usr/bin/env bash
 set -e
 
-mkdir -p /data/.hermes/sessions /data/.hermes/skills /data/.hermes/workspace /data/.hermes/pairing
+PORT="${PORT:-8080}"
 
-exec python /app/server.py
+if [ "${USE_LEGACY_SERVER:-false}" = "true" ]; then
+  exec uvicorn server:app --host 0.0.0.0 --port "$PORT"
+fi
+
+exec uvicorn app.main:app --host 0.0.0.0 --port "$PORT"

@@ -1,0 +1,230 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EasyHermes Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="max-w-5xl mx-auto p-6 space-y-8">
+      <header class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">EasyHermes</h1>
+        <span class="text-sm text-slate-400">云端 Hermes 托管控制台</span>
+      </header>
+
+      <section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
+        <h2 class="text-xl font-semibold">1) 注册 / 登录</h2>
+        <p class="text-sm text-slate-400">MVP 版用邮箱作为用户唯一标识。</p>
+        <div class="grid md:grid-cols-2 gap-4">
+          <label class="space-y-2">
+            <span class="text-sm text-slate-300">邮箱</span>
+            <input id="email" type="email" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="user@example.com" />
+          </label>
+          <label class="space-y-2">
+            <span class="text-sm text-slate-300">密码（本地演示）</span>
+            <input id="password" type="password" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="******" />
+          </label>
+        </div>
+        <button id="saveSession" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500">保存会话</button>
+      </section>
+
+      <section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
+        <h2 class="text-xl font-semibold">2) 开通订阅并创建专属 Hermes</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <label class="space-y-2">
+            <span class="text-sm text-slate-300">套餐</span>
+            <select id="plan" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2">
+              <option value="basic">Basic - $9.9 / 月</option>
+              <option value="pro">Pro - $29 / 月</option>
+            </select>
+          </label>
+          <label class="space-y-2">
+            <span class="text-sm text-slate-300">默认模型</span>
+            <input id="defaultModel" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" value="anthropic/claude-sonnet-4" />
+          </label>
+          <label class="space-y-2 md:col-span-2">
+            <span class="text-sm text-slate-300">Telegram Bot Token</span>
+            <input id="telegramToken" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="123456:ABC..." />
+          </label>
+          <label class="space-y-2 md:col-span-2">
+            <span class="text-sm text-slate-300">LLM Key（用户自带，可为空）</span>
+            <input id="llmKey" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="sk-..." />
+          </label>
+          <label class="space-y-2 md:col-span-2">
+            <span class="text-sm text-slate-300">支付成功跳转地址（可选）</span>
+            <input id="successUrl" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="留空使用默认 success 页面" />
+          </label>
+          <label class="space-y-2 md:col-span-2">
+            <span class="text-sm text-slate-300">支付取消跳转地址（可选）</span>
+            <input id="cancelUrl" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2" placeholder="留空使用默认 cancel 页面" />
+          </label>
+        </div>
+        <button id="startOnboarding" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold">立即开通</button>
+        <p id="onboardingMsg" class="text-sm text-slate-400"></p>
+      </section>
+
+      <section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
+        <h2 class="text-xl font-semibold">3) 订阅与 Profile 管理</h2>
+        <div class="flex flex-wrap gap-3">
+          <button id="refreshStatus" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600">刷新状态</button>
+          <button id="cancelSub" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600">一键取消订阅</button>
+          <button id="copyBotLink" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600">复制 Bot 链接</button>
+          <button id="viewLogs" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600">查看运行日志</button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-3">
+          <div class="rounded-lg border border-slate-800 p-3">
+            <p class="text-xs text-slate-400">Profile 状态</p>
+            <p id="profileState" class="font-semibold">-</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 p-3">
+            <p class="text-xs text-slate-400">最后活跃</p>
+            <p id="lastActive" class="font-semibold">-</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 p-3">
+            <p class="text-xs text-slate-400">Bot 链接</p>
+            <a id="botLinkInline" href="#" class="underline text-emerald-300 break-all">-</a>
+          </div>
+        </div>
+
+        <pre id="statusBox" class="text-xs bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-auto min-h-40"></pre>
+        <pre id="logsBox" class="text-xs bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-auto min-h-28"></pre>
+      </section>
+
+      <section id="successPanel" class="hidden rounded-2xl border border-emerald-700 bg-emerald-950/30 p-6">
+        <h2 class="text-xl font-semibold text-emerald-300">支付成功</h2>
+        <p class="text-sm text-emerald-200 mt-2">你的专属 Hermes 正在创建或已创建。</p>
+        <p class="text-sm mt-2">Telegram Bot 链接：<a id="botLink" href="#" class="underline text-emerald-300">待生成</a></p>
+      </section>
+    </div>
+
+    <script>
+      const api = "";
+      let cachedBotLink = "";
+
+      function getEmail() {
+        return localStorage.getItem("easyhermes_email") || document.getElementById("email").value.trim();
+      }
+
+      async function call(path, opts = {}) {
+        const res = await fetch(api + path, {
+          headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+          ...opts,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+        return data;
+      }
+
+      async function refreshStatus() {
+        const email = getEmail();
+        if (!email) return alert("请先输入邮箱");
+        const result = await call(`/api/v1/billing/status?user_id=${encodeURIComponent(email.toLowerCase())}`);
+        document.getElementById("statusBox").textContent = JSON.stringify(result, null, 2);
+
+        const profile = (result.profiles || [])[0];
+        const bot = profile?.telegram_bot_link || "https://t.me/BotFather";
+        cachedBotLink = bot;
+
+        document.getElementById("profileState").textContent = profile?.status || "-";
+        document.getElementById("lastActive").textContent = profile?.last_active_at || "-";
+        document.getElementById("botLinkInline").textContent = bot;
+        document.getElementById("botLinkInline").href = bot;
+
+        document.getElementById("botLink").textContent = bot;
+        document.getElementById("botLink").href = bot;
+      }
+
+      async function fetchLogs() {
+        const email = getEmail();
+        if (!email) return alert("请先输入邮箱");
+        const data = await call(`/api/v1/profiles/${encodeURIComponent(email.toLowerCase())}/logs`);
+        document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+      }
+
+      document.getElementById("saveSession").onclick = async () => {
+        const email = document.getElementById("email").value.trim();
+        if (!email) return alert("请输入邮箱");
+        localStorage.setItem("easyhermes_email", email);
+        await call("/api/v1/users/upsert", {
+          method: "POST",
+          body: JSON.stringify({ user_id: email.toLowerCase(), email }),
+        });
+        alert("会话已保存");
+      };
+
+      document.getElementById("startOnboarding").onclick = async () => {
+        try {
+          const payload = {
+            email: getEmail(),
+            plan: document.getElementById("plan").value,
+            telegram_bot_token: document.getElementById("telegramToken").value.trim(),
+            default_llm_key: document.getElementById("llmKey").value.trim() || null,
+            default_model: document.getElementById("defaultModel").value.trim(),
+            success_url: document.getElementById("successUrl").value.trim() || null,
+            cancel_url: document.getElementById("cancelUrl").value.trim() || null,
+          };
+          if (!payload.email || !payload.telegram_bot_token) throw new Error("邮箱和 Telegram Token 必填");
+
+          const data = await call("/api/v1/onboarding/submit", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          document.getElementById("onboardingMsg").textContent = "创建支付会话成功，正在跳转 Stripe...";
+          window.location.href = data.checkout_url;
+        } catch (e) {
+          document.getElementById("onboardingMsg").textContent = "开通失败：" + e.message;
+        }
+      };
+
+      document.getElementById("refreshStatus").onclick = async () => {
+        try { await refreshStatus(); } catch (e) { alert(e.message); }
+      };
+
+      document.getElementById("cancelSub").onclick = async () => {
+        try {
+          const email = getEmail();
+          if (!email) throw new Error("请先输入邮箱");
+          const result = await call("/api/v1/billing/cancel", {
+            method: "POST",
+            body: JSON.stringify({ user_id: email.toLowerCase() }),
+          });
+          alert("取消成功: " + JSON.stringify(result));
+          await refreshStatus();
+        } catch (e) {
+          alert("取消失败: " + e.message);
+        }
+      };
+
+      document.getElementById("copyBotLink").onclick = async () => {
+        try {
+          if (!cachedBotLink) await refreshStatus();
+          await navigator.clipboard.writeText(cachedBotLink || "https://t.me/BotFather");
+          alert("Bot 链接已复制");
+        } catch (e) {
+          alert("复制失败: " + e.message);
+        }
+      };
+
+      document.getElementById("viewLogs").onclick = async () => {
+        try { await fetchLogs(); } catch (e) { alert("日志获取失败: " + e.message); }
+      };
+
+      (async () => {
+        const params = new URLSearchParams(window.location.search);
+        const view = params.get("view");
+        if (view === "success") {
+          document.getElementById("successPanel").classList.remove("hidden");
+          try {
+            await refreshStatus();
+            await fetchLogs();
+          } catch (_) {}
+        }
+        if (view === "cancel") {
+          document.getElementById("onboardingMsg").textContent = "支付已取消，可修改配置后重新开通。";
+        }
+      })();
+    </script>
+  </body>
+</html>
